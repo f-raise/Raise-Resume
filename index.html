@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人简历 | Cyberpunk Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #050508;
+            --bg-secondary: #0a0a12;
+            --bg-card: #0f0f1a;
+            --neon-cyan: #00f5ff;
+            --neon-orange: #ff6b35;
+            --neon-pink: #ff2a6d;
+            --neon-yellow: #f9c80e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #6b7280;
+            --border-color: rgba(0, 245, 255, 0.15);
+            --grid-line: rgba(0, 245, 255, 0.05);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: crosshair;
+        }
+
+        /* 扫描线效果 */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 245, 255, 0.04) 2px,
+                rgba(0, 245, 255, 0.04) 4px
+            );
+            animation: crtFlicker 0.12s infinite;
+        }
+
+        @keyframes crtFlicker {
+            0% { opacity: 0.95; }
+            50% { opacity: 1; }
+            100% { opacity: 0.97; }
+        }
+
+        /* RGB 色差分离 */
+        .chromatic-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            mix-blend-mode: screen;
+            opacity: 0.06;
+            animation: chromaticShift 5s infinite;
+        }
+
+        .chromatic-overlay::before,
+        .chromatic-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chromatic-overlay::before {
+            background: rgba(255, 0, 0, 0.4);
+            transform: translateX(-2px);
+        }
+
+        .chromatic-overlay::after {
+            background: rgba(0, 245, 255, 0.4);
+            transform: translateX(2px);
+        }
+
+        @keyframes chromaticShift {
+            0%, 85%, 100% { transform: translateX(0); }
+            87% { transform: translateX(1px); }
+            89% { transform: translateX(-1px); }
+            91% { transform: translateX(2px); }
+            93% { transform: translateX(-1px); }
+        }
+
+        /* Canvas 粒子背景 */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* HUD 角落装饰 */
+        .hud-corners {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9997;
+        }
+
+        .hud-corner {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-color: var(--neon-cyan);
+            opacity: 0.6;
+            animation: hudPulse 3s ease-in-out infinite;
+        }
+
+        .hud-corner.top-left {
+            top: 1.5rem;
+            left: 1.5rem;
+            border-top: 2px solid;
+            border-left: 2px solid;
+            box-shadow: inset 3px 3px 8px rgba(0, 245, 255, 0.1);
+        }
+
+        .hud-corner.top-right {
+            top: 1.5rem;
+            right: 1.5rem;
+            border-top: 2px solid;
+            border-right: 2px solid;
+            box-shadow: inset -3px 3px 8px rgba(0, 245, 255, 0.1);
+            animation-delay: 0.5s;
+        }
+
+        .hud-corner.bottom-left {
+            bottom: 1.5rem;
+            left: 1.5rem;
+            border-bottom: 2px solid;
+            border-left: 2px solid;
+            box-shadow: inset 3px -3px 8px rgba(0, 245, 255, 0.1);
+            animation-delay: 1s;
+        }
+
+        .hud-corner.bottom-right {
+            bottom: 1.5rem;
+            right: 1.5rem;
+            border-bottom: 2px solid;
+            border-right: 2px solid;
+            box-shadow: inset -3px -3px 8px rgba(0, 245, 255, 0.1);
+            animation-delay: 1.5s;
+        }
+
+        @keyframes hudPulse {
+            0%, 100% { opacity: 0.3; box-shadow: 0 0 5px rgba(0, 245, 255, 0.15); }
+            50% { opacity: 0.7; box-shadow: 0 0 15px rgba(0, 245, 255, 0.35); }
+        }
+
+        /* 网格背景 */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 50px 50px;
+            perspective: 500px;
+        }
+
+        .grid-bg::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to top, var(--bg-primary), transparent);
+        }
+
+        /* 3D 透视网格地面 */
+        .grid-floor {
+            position: fixed;
+            bottom: -25%;
+            left: -50%;
+            width: 200%;
+            height: 80%;
+            pointer-events: none;
+            z-index: 0;
+            perspective: 600px;
+            overflow: hidden;
+        }
+
+        .grid-floor-inner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotateX(60deg);
+            transform-origin: center top;
+            background-image:
+                linear-gradient(rgba(0, 245, 255, 0.18) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.18) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 3s linear infinite;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 40%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 40%);
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 0 50px;
+            }
+        }
+
+        /* 故障文字效果 */
+        @keyframes glitch {
+            0% {
+                clip-path: inset(40% 0 61% 0);
+                transform: translate(-2px, 2px);
+            }
+            20% {
+                clip-path: inset(92% 0 1% 0);
+                transform: translate(2px, -2px);
+            }
+            40% {
+                clip-path: inset(43% 0 1% 0);
+                transform: translate(-2px, 2px);
+            }
+            60% {
+                clip-path: inset(25% 0 58% 0);
+                transform: translate(2px, -2px);
+            }
+            80% {
+                clip-path: inset(54% 0 7% 0);
+                transform: translate(-2px, 2px);
+            }
+            100% {
+                clip-path: inset(58% 0 43% 0);
+                transform: translate(2px, -2px);
+            }
+        }
+
+        .glitch-text {
+            position: relative;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch-text::before {
+            color: var(--neon-cyan);
+            animation: glitch 3s infinite linear alternate-reverse;
+            clip-path: inset(0 0 0 0);
+        }
+
+        .glitch-text::after {
+            color: var(--neon-orange);
+            animation: glitch 2s infinite linear alternate-reverse;
+            clip-path: inset(0 0 0 0);
+        }
+
+        /* 文字解码动画 */
+        .decode-text {
+            display: inline-block;
+            font-family: 'Orbitron', monospace;
+            min-height: 1.2em;
+            position: relative;
+            z-index: 2;
+        }
+
+        .decode-text.decoding {
+            animation: decodeFlicker 0.1s infinite;
+        }
+
+        @keyframes decodeFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        /* 霓虹发光 */
+        .neon-glow {
+            text-shadow:
+                0 0 10px var(--neon-cyan),
+                0 0 20px var(--neon-cyan),
+                0 0 40px var(--neon-cyan),
+                0 0 80px var(--neon-cyan);
+        }
+
+        .neon-glow-orange {
+            text-shadow:
+                0 0 10px var(--neon-orange),
+                0 0 20px var(--neon-orange),
+                0 0 40px var(--neon-orange),
+                0 0 80px var(--neon-orange);
+        }
+
+        /* 导航 */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, var(--bg-primary), transparent);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            position: relative;
+            transition: color 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        section {
+            min-height: 100vh;
+            position: relative;
+            padding: 6rem 3rem;
+            z-index: 1;
+        }
+
+        /* Hero Section */
+        #hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--neon-orange);
+            text-transform: uppercase;
+            letter-spacing: 0.5em;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1s ease-out;
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 12vw, 10rem);
+            font-weight: 900;
+            line-height: 0.9;
+            margin-bottom: 2rem;
+            position: relative;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-title span {
+            display: block;
+            color: var(--neon-cyan);
+            text-shadow:
+                0 0 10px var(--neon-cyan),
+                0 0 20px var(--neon-cyan),
+                0 0 40px var(--neon-cyan),
+                0 0 80px var(--neon-cyan);
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            animation: fadeInUp 1s ease-out 0.4s both;
+            font-weight: 400;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            gap: 1.5rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            text-decoration: none;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            font-weight: 700;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-cyan);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:hover {
+            color: var(--bg-primary);
+            box-shadow: 0 0 30px var(--neon-cyan);
+        }
+
+        .btn-primary {
+            background: var(--neon-cyan);
+            color: var(--bg-primary);
+            border-color: var(--neon-cyan);
+        }
+
+        .btn-primary::before {
+            background: var(--neon-orange);
+        }
+
+        .btn-primary:hover {
+            color: var(--bg-primary);
+            border-color: var(--neon-orange);
+            box-shadow: 0 0 30px var(--neon-orange);
+        }
+
+        /* 霓虹边框流光 */
+        .btn, .project-card-front, .timeline-content, .skill-item {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after, .project-card-front::after, .timeline-content::after, .skill-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.25), transparent);
+            transition: none;
+            pointer-events: none;
+        }
+
+        .btn:hover::after, .project-card-front:hover::after, .timeline-content:hover::after, .skill-item:hover::after {
+            animation: lightSweep 0.8s ease-in-out;
+        }
+
+        @keyframes lightSweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* 音频频谱条 */
+        .audio-visualizer {
+            position: absolute;
+            bottom: 5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 40px;
+            z-index: 5;
+            opacity: 0.6;
+        }
+
+        .viz-bar {
+            width: 4px;
+            background: linear-gradient(to top, var(--neon-cyan), var(--neon-orange));
+            border-radius: 2px 2px 0 0;
+            animation: vizJump 1s ease-in-out infinite alternate;
+        }
+
+        .viz-bar:nth-child(odd) { animation-duration: 0.7s; }
+        .viz-bar:nth-child(3n) { animation-duration: 1.1s; }
+        .viz-bar:nth-child(4n) { animation-duration: 0.9s; }
+        .viz-bar:nth-child(5n) { animation-duration: 1.3s; }
+
+        @keyframes vizJump {
+            0% { height: 5px; opacity: 0.4; }
+            50% { height: 35px; opacity: 1; box-shadow: 0 0 8px var(--neon-cyan); }
+            100% { height: 10px; opacity: 0.6; }
+        }
+
+        /* 滚动指示器 */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--neon-cyan);
+            filter: drop-shadow(0 0 5px var(--neon-cyan));
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .section-number {
+            font-size: 8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: rgba(0, 245, 255, 0.05);
+            position: absolute;
+            top: -4rem;
+            left: -1rem;
+            z-index: 0;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            color: var(--text-primary);
+        }
+
+        .section-subtitle {
+            color: var(--neon-orange);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* About Section */
+        #about {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .skill-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .skill-item:hover::before {
+            opacity: 1;
+        }
+
+        .skill-item:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .skill-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .skill-level {
+            height: 4px;
+            background: rgba(0, 245, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-level::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: var(--level, 80%);
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-orange), var(--neon-cyan));
+            background-size: 200% 100%;
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: flowBar 2s linear infinite, pulseGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes flowBar {
+            0% {
+                background-position: 100% 0;
+            }
+            100% {
+                background-position: -100% 0;
+            }
+        }
+
+        @keyframes pulseGlow {
+            from {
+                box-shadow: 0 0 5px var(--neon-cyan);
+            }
+            to {
+                box-shadow: 0 0 15px var(--neon-cyan), 0 0 25px var(--neon-orange);
+            }
+        }
+
+        /* Timeline */
+        #timeline {
+            position: relative;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-orange));
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 50%;
+            position: relative;
+            margin-bottom: 4rem;
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: 50%;
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            max-width: 400px;
+            position: relative;
+            margin-right: 3rem;
+            transition: all 0.3s;
+            clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-right: 0;
+            margin-left: 3rem;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.1);
+            transform: translateX(-10px);
+        }
+
+        .timeline-item:nth-child(even) .timeline-content:hover {
+            transform: translateX(10px);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            right: -3rem;
+            top: 2rem;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-primary);
+            border: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 20px var(--neon-cyan);
+            border-radius: 50%;
+            transform: translateX(50%);
+        }
+
+        .timeline-item:nth-child(even) .timeline-dot {
+            right: auto;
+            left: -3rem;
+            transform: translateX(-50%);
+        }
+
+        .timeline-date {
+            color: var(--neon-orange);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .timeline-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-company {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .timeline-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Projects */
+        #projects {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: transparent;
+            border: none;
+            overflow: visible;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .project-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .project-card:hover .project-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .project-card-front,
+        .project-card-back {
+            width: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .project-card-front {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s;
+            clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+        }
+
+        .project-card:hover .project-card-front {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.1);
+        }
+
+        .project-card-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--neon-cyan);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.1);
+        }
+
+        .project-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-orange));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.3) 2px,
+                    rgba(0, 0, 0, 0.3) 4px
+                );
+        }
+
+        .project-image::after {
+            content: 'PROJECT';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.2);
+            letter-spacing: 0.3em;
+        }
+
+        .project-content {
+            padding: 2rem;
+        }
+
+        .project-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .project-tag {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .project-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .project-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-link {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: gap 0.3s;
+            font-weight: 600;
+        }
+
+        .project-link:hover {
+            gap: 1rem;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Contact */
+        #contact {
+            text-align: center;
+        }
+
+        .contact-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-text {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .contact-email {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            display: block;
+        }
+
+        .contact-email a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            text-shadow: 0 0 20px var(--neon-cyan);
+            transition: all 0.3s;
+        }
+
+        .contact-email a:hover {
+            color: var(--neon-orange);
+            text-shadow: 0 0 20px var(--neon-orange);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .social-link {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%);
+        }
+
+        .social-link:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 浮动装饰 */
+        .floating-shapes {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-cyan);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--neon-orange);
+            top: 50%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--neon-pink);
+            bottom: 10%;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(50px, -50px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 100px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-50px, 50px) rotate(270deg);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .section-number {
+                font-size: 4rem;
+            }
+
+            .timeline-container::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 60px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+
+            .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-left: 0;
+                margin-right: 0;
+                max-width: 100%;
+            }
+
+            .timeline-dot,
+            .timeline-item:nth-child(even) .timeline-dot {
+                left: 20px;
+                right: auto;
+                transform: translateX(-50%);
+            }
+
+            .timeline-content:hover,
+            .timeline-item:nth-child(even) .timeline-content:hover {
+                transform: translateX(10px);
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-email {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Modal 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--neon-cyan);
+            padding: 2.5rem;
+            clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+            box-shadow:
+                0 0 30px rgba(0, 245, 255, 0.15),
+                inset 0 0 30px rgba(0, 245, 255, 0.03);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+            opacity: 1;
+            animation: modalGlitchIn 0.4s ease-out;
+        }
+
+        @keyframes modalGlitchIn {
+            0% {
+                clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 100% 100%, 0 100%);
+                filter: hue-rotate(90deg) brightness(1.5);
+            }
+            20% {
+                clip-path: polygon(0 0, 100% 5%, 100% 100%, 95% 100%, 0 95%, 0 0);
+                filter: hue-rotate(-45deg);
+            }
+            40% {
+                clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+                filter: hue-rotate(0deg);
+            }
+            60% {
+                filter: brightness(1.2);
+            }
+            100% {
+                clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
+                filter: brightness(1);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            width: 36px;
+            height: 36px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--neon-cyan);
+            font-size: 1.4rem;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            border-color: var(--neon-cyan);
+            color: var(--bg-primary);
+            background: var(--neon-cyan);
+            box-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            text-shadow: none;
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-orange));
+            position: relative;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            clip-path: polygon(3% 0, 100% 0, 100% 97%, 97% 100%, 0 100%, 0 3%);
+        }
+
+        .modal-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.3) 2px,
+                    rgba(0, 0, 0, 0.3) 4px
+                );
+        }
+
+        .modal-body {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .modal-body p {
+            margin-bottom: 1rem;
+        }
+
+        .modal-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-links .btn {
+            font-size: 0.7rem;
+            padding: 0.8rem 1.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .modal {
+                padding: 1.5rem;
+                max-height: 90vh;
+            }
+
+            .modal-title {
+                font-size: 1.3rem;
+            }
+
+            .modal-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="chromatic-overlay"></div>
+    <canvas id="particle-canvas"></canvas>
+    <div class="grid-bg"></div>
+    <div class="grid-floor">
+        <div class="grid-floor-inner"></div>
+    </div>
+    <div class="hud-corners">
+        <div class="hud-corner top-left"></div>
+        <div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div>
+        <div class="hud-corner bottom-right"></div>
+    </div>
+
+    <nav>
+        <div class="logo">CYBER.RESUME</div>
+        <ul class="nav-links">
+            <li><a href="#hero">首页</a></li>
+            <li><a href="#about">关于</a></li>
+            <li><a href="#timeline">经历</a></li>
+            <li><a href="#projects">作品</a></li>
+            <li><a href="#contact">联系</a></li>
+        </ul>
+    </nav>
+
+    <section id="hero">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+            <p class="hero-subtitle">System Online</p>
+            <h1 class="hero-title glitch-text" data-text="NEON.CODER">
+                <span class="decode-text" data-decode="NEON.CODER">NEON.CODER</span>
+            </h1>
+            <p class="hero-description">
+                赛博朋克风格的开发者 / 设计师 / 数字艺术家<br>
+                在霓虹与代码交织的世界中创造未来
+            </p>
+            <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary">查看作品</a>
+                <a href="#contact" class="btn">联系我</a>
+            </div>
+        </div>
+        <div class="audio-visualizer">
+            <div class="viz-bar" style="height: 12px;"></div>
+            <div class="viz-bar" style="height: 25px;"></div>
+            <div class="viz-bar" style="height: 8px;"></div>
+            <div class="viz-bar" style="height: 30px;"></div>
+            <div class="viz-bar" style="height: 15px;"></div>
+            <div class="viz-bar" style="height: 35px;"></div>
+            <div class="viz-bar" style="height: 10px;"></div>
+            <div class="viz-bar" style="height: 20px;"></div>
+            <div class="viz-bar" style="height: 28px;"></div>
+            <div class="viz-bar" style="height: 14px;"></div>
+            <div class="viz-bar" style="height: 22px;"></div>
+            <div class="viz-bar" style="height: 6px;"></div>
+            <div class="viz-bar" style="height: 32px;"></div>
+            <div class="viz-bar" style="height: 18px;"></div>
+            <div class="viz-bar" style="height: 11px;"></div>
+            <div class="viz-bar" style="height: 26px;"></div>
+            <div class="viz-bar" style="height: 9px;"></div>
+            <div class="viz-bar" style="height: 21px;"></div>
+            <div class="viz-bar" style="height: 16px;"></div>
+            <div class="viz-bar" style="height: 29px;"></div>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-header">
+            <span class="section-number">01</span>
+            <p class="section-subtitle">System Profile</p>
+            <h2 class="section-title decode-text" data-decode="关于我">关于我</h2>
+        </div>
+        <div class="about-content">
+            <div class="about-text">
+                <p>你好！我是一名赛博朋克风格的开发者，专注于构建充满未来感的数字体验。</p>
+                <p>在这里填写你的个人简介，介绍你的背景、热情所在，以及你独特的视角。</p>
+                <p>你可以描述你的工作理念、对行业的看法，或者任何让你与众不同的事情。</p>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-item" style="--level: 95%;">
+                    <div class="skill-name">JavaScript</div>
+                    <div class="skill-level"></div>
+                </div>
+                <div class="skill-item" style="--level: 90%;">
+                    <div class="skill-name">React / Vue</div>
+                    <div class="skill-level"></div>
+                </div>
+                <div class="skill-item" style="--level: 85%;">
+                    <div class="skill-name">UI/UX Design</div>
+                    <div class="skill-level"></div>
+                </div>
+                <div class="skill-item" style="--level: 88%;">
+                    <div class="skill-name">TypeScript</div>
+                    <div class="skill-level"></div>
+                </div>
+                <div class="skill-item" style="--level: 82%;">
+                    <div class="skill-name">Node.js</div>
+                    <div class="skill-level"></div>
+                </div>
+                <div class="skill-item" style="--level: 80%;">
+                    <div class="skill-name">Figma</div>
+                    <div class="skill-level"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="timeline">
+        <div class="section-header">
+            <span class="section-number">02</span>
+            <p class="section-subtitle">Data Log</p>
+            <h2 class="section-title decode-text" data-decode="工作经历">工作经历</h2>
+        </div>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-dot"></div>
+                    <p class="timeline-date">2023 - 至今</p>
+                    <h3 class="timeline-title">高级前端工程师</h3>
+                    <p class="timeline-company">某某科技公司</p>
+                    <p class="timeline-description">负责核心产品的前端架构设计和开发，带领团队完成多个重要项目。</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-dot"></div>
+                    <p class="timeline-date">2021 - 2023</p>
+                    <h3 class="timeline-title">前端开发工程师</h3>
+                    <p class="timeline-company">创业公司 A</p>
+                    <p class="timeline-description">从零到一搭建产品，负责全栈开发，积累了丰富的项目经验。</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-dot"></div>
+                    <p class="timeline-date">2019 - 2021</p>
+                    <h3 class="timeline-title">初级开发工程师</h3>
+                    <p class="timeline-company">互联网公司 B</p>
+                    <p class="timeline-description">学习和成长的阶段，参与多个项目的开发工作。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="section-header">
+            <span class="section-number">03</span>
+            <p class="section-subtitle">Project Database</p>
+            <h2 class="section-title decode-text" data-decode="精选作品">精选作品</h2>
+        </div>
+        <div class="projects-grid">
+            <div class="project-card">
+                <div class="project-card-inner">
+                    <div class="project-card-front">
+                        <div class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags">
+                                <span class="project-tag">React</span>
+                                <span class="project-tag">TypeScript</span>
+                            </div>
+                            <h3 class="project-title">项目名称一</h3>
+                            <p class="project-description">这是一个令人惊叹的项目，展示了我在某个领域的专业技能和创造力。</p>
+                            <a href="#" class="project-link" data-title="项目名称一" data-tags="React,TypeScript" data-desc="使用 React 和 TypeScript 构建的高性能应用，具备完整的类型安全和组件化架构。该项目采用了最新的前端技术栈，实现了复杂的数据可视化和实时协作功能。" data-link="#" data-github="#">查看详情 →</a>
+                        </div>
+                    </div>
+                    <div class="project-card-back">
+                        <h3 class="project-title">项目详情</h3>
+                        <p class="project-description">使用 React 和 TypeScript 构建的高性能应用，具备完整的类型安全和组件化架构。</p>
+                        <a href="#" class="project-link" data-title="项目名称一" data-tags="React,TypeScript" data-desc="使用 React 和 TypeScript 构建的高性能应用，具备完整的类型安全和组件化架构。该项目采用了最新的前端技术栈，实现了复杂的数据可视化和实时协作功能。" data-link="#" data-github="#">查看详情 →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="project-card-inner">
+                    <div class="project-card-front">
+                        <div class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags">
+                                <span class="project-tag">Vue</span>
+                                <span class="project-tag">Node.js</span>
+                            </div>
+                            <h3 class="project-title">项目名称二</h3>
+                            <p class="project-description">另一个精彩的项目，展示了我解决复杂问题的能力和创新思维。</p>
+                            <a href="#" class="project-link" data-title="项目名称二" data-tags="Vue,Node.js" data-desc="基于 Vue 和 Node.js 的全栈解决方案，实现了服务端渲染和实时数据同步。采用微服务架构设计，支持高并发访问和分布式部署。" data-link="#" data-github="#">查看详情 →</a>
+                        </div>
+                    </div>
+                    <div class="project-card-back">
+                        <h3 class="project-title">项目详情</h3>
+                        <p class="project-description">基于 Vue 和 Node.js 的全栈解决方案，实现了服务端渲染和实时数据同步。</p>
+                        <a href="#" class="project-link" data-title="项目名称二" data-tags="Vue,Node.js" data-desc="基于 Vue 和 Node.js 的全栈解决方案，实现了服务端渲染和实时数据同步。采用微服务架构设计，支持高并发访问和分布式部署。" data-link="#" data-github="#">查看详情 →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="project-card-inner">
+                    <div class="project-card-front">
+                        <div class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags">
+                                <span class="project-tag">UI/UX</span>
+                                <span class="project-tag">Figma</span>
+                            </div>
+                            <h3 class="project-title">项目名称三</h3>
+                            <p class="project-description">一个精心设计的产品，展示了我在设计和用户体验方面的能力。</p>
+                            <a href="#" class="project-link" data-title="项目名称三" data-tags="UI/UX,Figma" data-desc="从 Figma 原型到高保真设计系统的完整 UI/UX 流程，注重可用性与视觉一致性。包含全面的用户研究、交互设计和可用性测试阶段。" data-link="#" data-github="#">查看详情 →</a>
+                        </div>
+                    </div>
+                    <div class="project-card-back">
+                        <h3 class="project-title">项目详情</h3>
+                        <p class="project-description">从 Figma 原型到高保真设计系统的完整 UI/UX 流程，注重可用性与视觉一致性。</p>
+                        <a href="#" class="project-link" data-title="项目名称三" data-tags="UI/UX,Figma" data-desc="从 Figma 原型到高保真设计系统的完整 UI/UX 流程，注重可用性与视觉一致性。包含全面的用户研究、交互设计和可用性测试阶段。" data-link="#" data-github="#">查看详情 →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="section-header">
+            <span class="section-number">04</span>
+            <p class="section-subtitle">Connection</p>
+            <h2 class="section-title decode-text" data-decode="联系我">联系我</h2>
+        </div>
+        <div class="contact-content">
+            <p class="contact-text">
+                有项目想法？或者只是想打个招呼？<br>
+                我很乐意与你聊聊！
+            </p>
+            <div class="contact-email">
+                <a href="mailto:your@email.com">your@email.com</a>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link" title="GitHub">GH</a>
+                <a href="#" class="social-link" title="LinkedIn">LI</a>
+                <a href="#" class="social-link" title="Twitter">TW</a>
+                <a href="#" class="social-link" title="Dribbble">DB</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 NEON.CODER | SYSTEM STATUS: ONLINE</p>
+    </footer>
+
+    <!-- 项目详情弹窗 -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="modal">
+            <button class="modal-close" id="modalClose">×</button>
+            <div class="modal-header">
+                <div class="modal-tags" id="modalTags"></div>
+                <h3 class="modal-title" id="modalTitle"></h3>
+            </div>
+            <div class="modal-image" id="modalImage"></div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-links">
+                <a href="#" class="btn btn-primary" id="modalLink" target="_blank">访问项目</a>
+                <a href="#" class="btn" id="modalGithub" target="_blank">GitHub →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.timeline-item, .project-card, .skill-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // 自定义光标效果
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.querySelector('.custom-cursor');
+            if (!cursor) {
+                const newCursor = document.createElement('div');
+                newCursor.className = 'custom-cursor';
+                newCursor.style.cssText = `
+                    position: fixed;
+                    width: 20px;
+                    height: 20px;
+                    border: 2px solid var(--neon-cyan);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 99999;
+                    transition: transform 0.1s;
+                    box-shadow: 0 0 10px var(--neon-cyan);
+                `;
+                document.body.appendChild(newCursor);
+            }
+            const cursorEl = document.querySelector('.custom-cursor');
+            cursorEl.style.left = e.clientX - 10 + 'px';
+            cursorEl.style.top = e.clientY - 10 + 'px';
+        });
+
+        // 文字解码动画
+        const chars = '!<>-_\\/[]{}—=+*^?#________';
+        const hexChars = '0123456789ABCDEF';
+
+        function decodeText(element) {
+            const target = element.dataset.decode;
+            if (!target) return;
+            element.classList.add('decoding');
+            let iterations = 0;
+            const maxIterations = target.length * 3;
+
+            const interval = setInterval(() => {
+                element.textContent = target
+                    .split('')
+                    .map((char, index) => {
+                        if (index < iterations / 3) {
+                            return target[index];
+                        }
+                        if (char === ' ') return ' ';
+                        if (/[\u4e00-\u9fa5]/.test(char)) {
+                            return chars[Math.floor(Math.random() * chars.length)];
+                        }
+                        return hexChars[Math.floor(Math.random() * hexChars.length)];
+                    })
+                    .join('');
+
+                iterations += 1;
+                if (iterations >= maxIterations) {
+                    clearInterval(interval);
+                    element.textContent = target;
+                    element.classList.remove('decoding');
+                }
+            }, 40);
+        }
+
+        document.querySelectorAll('.decode-text').forEach(el => {
+            const target = el.dataset.decode;
+            if (target) {
+                el.textContent = target.split('').map(() =>
+                    hexChars[Math.floor(Math.random() * hexChars.length)]
+                ).join('');
+            }
+        });
+
+        const decodeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.dataset.decoded) {
+                    entry.target.dataset.decoded = 'true';
+                    decodeText(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.decode-text').forEach(el => {
+            decodeObserver.observe(el);
+        });
+
+        // 粒子网络背景
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const PARTICLE_COUNT = 60;
+        const CONNECTION_DISTANCE = 150;
+        const MOUSE_DISTANCE = 200;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 1.5 + 0.5;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 245, 255, 0.5)';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push(new Particle());
+        }
+
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < CONNECTION_DISTANCE) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        const opacity = 1 - dist / CONNECTION_DISTANCE;
+                        ctx.strokeStyle = `rgba(0, 245, 255, ${opacity * 0.2})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = particles[i].x - mouse.x;
+                    const dy = particles[i].y - mouse.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < MOUSE_DISTANCE) {
+                        const force = (MOUSE_DISTANCE - dist) / MOUSE_DISTANCE;
+                        particles[i].x += (dx / dist) * force * 2;
+                        particles[i].y += (dy / dist) * force * 2;
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Modal 弹窗逻辑
+        const modal = document.getElementById('projectModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalTags = document.getElementById('modalTags');
+        const modalBody = document.getElementById('modalBody');
+        const modalLink = document.getElementById('modalLink');
+        const modalGithub = document.getElementById('modalGithub');
+
+        function openModal(data) {
+            modalTitle.textContent = data.title || '';
+            modalBody.innerHTML = `<p>${data.desc || ''}</p>`;
+            modalLink.href = data.link || '#';
+            modalGithub.href = data.github || '#';
+
+            modalTags.innerHTML = '';
+            if (data.tags) {
+                data.tags.split(',').forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'project-tag';
+                    span.textContent = tag.trim();
+                    modalTags.appendChild(span);
+                });
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.project-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const dataset = link.dataset;
+                openModal({
+                    title: dataset.title,
+                    tags: dataset.tags,
+                    desc: dataset.desc,
+                    link: dataset.link,
+                    github: dataset.github
+                });
+            });
+        });
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
